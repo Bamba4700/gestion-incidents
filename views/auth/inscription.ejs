@@ -1,0 +1,195 @@
+
+<%- include('../partials/header') %>
+
+<main class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-9 col-lg-7">
+
+            <div class="card shadow-sm auth-card">
+
+                <div class="card-body p-4 p-lg-5">
+
+                    <h2 class="text-primary text-center mb-2">
+                        Inscription
+                    </h2>
+
+                    <p class="text-secondary text-center mb-4">
+                        Créez votre compte professionnel
+                    </p>
+
+                    <% if (erreurs.length > 0) { %>
+
+                        <div class="alert alert-danger">
+
+                            <% erreurs.forEach(erreur => { %>
+                                <div><%= erreur %></div>
+                            <% }); %>
+
+                        </div>
+
+                    <% } %>
+
+                    <form action="/inscription" method="POST">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="<%= csrfToken %>">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Nom
+                                </label>
+
+                                <input type="text"
+                                       name="nom"
+                                       class="form-control"
+                                       value="<%= donnees.nom || '' %>"
+                                       required>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Prénom
+                                </label>
+
+                                <input type="text"
+                                       name="prenom"
+                                       class="form-control"
+                                       value="<%= donnees.prenom || '' %>"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Adresse électronique
+                            </label>
+
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   value="<%= donnees.email || '' %>"
+                                   required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label" for="matricule">
+                                Matricule professionnel
+                            </label>
+
+                            <input type="text"
+                                id="matricule"
+                                class="form-control bg-light"
+                                value="Généré automatiquement"
+                                readonly>
+
+                            <small class="text-secondary">
+                                Votre matricule sera attribué par le système
+                                après votre inscription.
+                            </small>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Service
+                            </label>
+
+                            <select name="idService"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Sélectionner votre service
+                                </option>
+
+                                <% services.forEach(service => { %>
+
+                                    <option
+                                        value="<%= service.id_service %>"
+                                        <%= String(donnees.idService) === String(service.id_service) ? 'selected' : '' %>>
+
+                                        <%= service.nom %>
+
+                                    </option>
+
+                                <% }); %>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Mot de passe
+                            </label>
+
+                            <input type="password"
+                                   name="motDePasse"
+                                   class="form-control"
+                                   autocomplete="new-password"
+                                   minlength="12"
+                                   required>
+
+                            <small class="text-secondary">
+                                Minimum 12 caractères.
+                            </small>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Confirmer le mot de passe
+                            </label>
+
+                            <input type="password"
+                                   name="confirmation"
+                                   class="form-control"
+                                   autocomplete="new-password"
+                                   required>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Créer mon compte
+                        </button>
+
+                    </form>
+
+                    <p class="text-center mt-4 mb-0">
+
+                        Vous avez déjà un compte ?
+
+                        <a href="/connexion">
+                            Se connecter
+                        </a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<%- include('../partials/footer') %>

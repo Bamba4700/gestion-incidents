@@ -1,0 +1,56 @@
+
+<%- include('partials/header') %>
+
+<main class="container py-5">
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-5">
+
+            <h1 class="text-primary">
+                <%= titre %>
+            </h1>
+
+            <h4 class="text-secondary">
+                <%= nomEntreprise %>
+            </h4>
+
+            <p class="mt-4">
+                Bienvenue sur notre plateforme de gestion
+                des incidents et des réclamations.
+            </p>
+
+            <p>
+                Signalez vos problèmes, communiquez
+                avec les services compétents et suivez
+                le traitement de vos demandes.
+            </p>
+
+            <% if (utilisateur) { %>
+
+                <a href="/dashboard"
+                   class="btn btn-primary">
+                    Accéder au tableau de bord
+                </a>
+
+            <% } else { %>
+
+                <a href="/connexion"
+                   class="btn btn-primary">
+                    Se connecter
+                </a>
+
+                <a href="/inscription"
+                   class="btn btn-outline-primary ms-2">
+                    Créer un compte
+                </a>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+</main>
+
+<%- include('partials/footer') %>

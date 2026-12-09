@@ -1,0 +1,167 @@
+
+<%- include('partials/header') %>
+
+<main class="container py-5">
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h2 class="text-primary text-capitalize">
+                Bienvenue, <%= utilisateur.prenom %>
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Vous êtes connecté à votre espace professionnel.
+            </p>
+
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary">Votre rôle</p>
+                    <h5 class="text-primary">
+                        <%= utilisateur.role %>
+                    </h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary">Votre service</p>
+                    <h5><%= utilisateur.service %></h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary">Votre matricule</p>
+                    <h5><%= utilisateur.matricule %></h5>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <% if (utilisateur.role === 'ADMINISTRATEUR') { %>
+
+        <h4 class="mb-3">Administration de la plateforme</h4>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <h4 class="text-primary">Utilisateurs</h4>
+
+                        <p class="text-secondary">
+                            Gérez les comptes, les rôles et
+                            les permissions des employés.
+                        </p>
+
+                        <a href="/admin/utilisateurs"
+                           class="btn btn-primary">
+                            Gérer les utilisateurs
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <h4 class="text-primary">Services</h4>
+
+                        <p class="text-secondary">
+                            Gérez les différents départements
+                            de l'entreprise.
+                        </p>
+
+                        <a href="/admin/services"
+                           class="btn btn-primary">
+                            Gérer les services
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body p-4">
+
+                        <h4 class="text-primary">Catégories</h4>
+
+                        <p class="text-secondary">
+                            Organisez les catégories
+                            d'incidents et de réclamations.
+                        </p>
+
+                        <a href="/admin/categories"
+                           class="btn btn-primary">
+                            Gérer les catégories
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    <% } else { %>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <% if (utilisateur.role === 'SUPERVISEUR') { %>
+
+                    <h4>Espace superviseur</h4>
+
+                    <p>
+                        Affectation et suivi des interventions
+                        de votre service.
+                    </p>
+
+                <% } else if (utilisateur.role === 'TECHNICIEN') { %>
+
+                    <h4>Espace technicien</h4>
+
+                    <p>
+                        Prise en charge et résolution
+                        des incidents affectés.
+                    </p>
+
+                <% } else { %>
+
+                    <h4>Espace utilisateur</h4>
+
+                    <p>
+                        Déclaration et suivi des incidents
+                        et des réclamations.
+                    </p>
+
+                <% } %>
+
+                <a href="/profil"
+                   class="btn btn-outline-primary">
+                    Consulter mon profil
+                </a>
+
+            </div>
+        </div>
+
+    <% } %>
+
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,223 @@
+
+<%- include('../partials/header') %>
+
+<main class="container py-5">
+
+    <h2 class="text-primary">Gestion des catégories</h2>
+
+    <p class="text-secondary mb-4">
+        Classification des incidents et réclamations.
+    </p>
+
+    <% if (message) { %>
+        <div class="alert alert-success"><%= message %></div>
+    <% } %>
+
+    <% if (erreur) { %>
+        <div class="alert alert-danger"><%= erreur %></div>
+    <% } %>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p>Total des catégories</p>
+                    <h2 class="text-primary">
+                        <%= categories.length %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p>Catégories actives</p>
+                    <h2 class="text-success">
+                        <%= categories.filter(c => c.actif).length %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p>Catégories inactives</p>
+                    <h2 class="text-danger">
+                        <%= categories.filter(c => !c.actif).length %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="mb-3">Nouvelle catégorie</h4>
+
+            <form method="POST"
+                  action="/admin/categories/creer">
+
+                <input type="hidden" name="_csrf"
+                       value="<%= csrfToken %>">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Nom de la catégorie
+                        </label>
+
+                        <input type="text"
+                               name="nom"
+                               class="form-control"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label class="form-label">
+                            Service responsable
+                        </label>
+
+                        <select name="idService"
+                                class="form-select" required>
+
+                            <option value="">
+                                Sélectionner un service
+                            </option>
+
+                            <% services.forEach(service => { %>
+
+                                <option value="<%= service.id_service %>">
+                                    <%= service.nom %>
+                                </option>
+
+                            <% }); %>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">Description</label>
+
+                    <textarea name="description"
+                              class="form-control"
+                              maxlength="2000"
+                              rows="3"></textarea>
+
+                </div>
+
+                <button class="btn btn-primary">
+                    Créer la catégorie
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>Service responsable</th>
+                            <th>Tickets</th>
+                            <th>État</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% categories.forEach(categorie => { %>
+
+                            <tr>
+
+                                <td>
+                                    <strong><%= categorie.nom %></strong>
+
+                                    <div class="small text-secondary">
+                                        <%= categorie.description || '' %>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <%= categorie.service %>
+                                </td>
+
+                                <td>
+                                    <%= categorie.nombre_tickets %>
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-<%= categorie.actif ? 'success' : 'danger' %>">
+                                        <%= categorie.actif ? 'Active' : 'Inactive' %>
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           href="/admin/categories/<%= categorie.id_categorie %>/modifier">
+                                            Modifier
+                                        </a>
+
+                                        <form method="POST"
+                                              action="/admin/categories/<%= categorie.id_categorie %>/etat">
+
+                                            <input type="hidden"
+                                                   name="_csrf"
+                                                   value="<%= csrfToken %>">
+
+                                            <input type="hidden"
+                                                   name="actif"
+                                                   value="<%= !categorie.actif %>">
+
+                                            <button class="btn btn-sm btn-outline-<%= categorie.actif ? 'danger' : 'success' %>">
+
+                                                <%= categorie.actif ? 'Désactiver' : 'Activer' %>
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<%- include('../partials/footer') %>

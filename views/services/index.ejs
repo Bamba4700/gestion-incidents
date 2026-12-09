@@ -1,0 +1,192 @@
+
+<%- include('../partials/header') %>
+
+<main class="container py-5">
+
+    <h2 class="text-primary">Gestion des services</h2>
+
+    <p class="text-secondary mb-4">
+        Administration des départements de l'entreprise.
+    </p>
+
+    <% if (message) { %>
+        <div class="alert alert-success"><%= message %></div>
+    <% } %>
+
+    <% if (erreur) { %>
+        <div class="alert alert-danger"><%= erreur %></div>
+    <% } %>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p>Total des services</p>
+                    <h2 class="text-primary">
+                        <%= services.length %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p>Services actifs</p>
+                    <h2 class="text-success">
+                        <%= services.filter(s => s.actif).length %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p>Services inactifs</p>
+                    <h2 class="text-danger">
+                        <%= services.filter(s => !s.actif).length %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="mb-3">Nouveau service</h4>
+
+            <form action="/admin/services/creer" method="POST">
+
+                <input type="hidden" name="_csrf"
+                       value="<%= csrfToken %>">
+
+                <div class="row">
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Code</label>
+                        <input type="text" name="code"
+                               class="form-control"
+                               maxlength="20"
+                               placeholder="LOG" required>
+                    </div>
+
+                    <div class="col-md-9 mb-3">
+                        <label class="form-label">Nom du service</label>
+                        <input type="text" name="nom"
+                               class="form-control"
+                               maxlength="100" required>
+                    </div>
+
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description"
+                              class="form-control"
+                              maxlength="2000"
+                              rows="3"></textarea>
+                </div>
+
+                <button class="btn btn-primary">
+                    Créer le service
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Nom</th>
+                            <th>Employés</th>
+                            <th>Catégories</th>
+                            <th>État</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% services.forEach(service => { %>
+
+                            <tr>
+
+                                <td>
+                                    <strong><%= service.code %></strong>
+                                </td>
+
+                                <td>
+                                    <%= service.nom %>
+                                    <div class="small text-secondary">
+                                        <%= service.description || '' %>
+                                    </div>
+                                </td>
+
+                                <td><%= service.employes %></td>
+                                <td><%= service.categories %></td>
+
+                                <td>
+                                    <span class="badge bg-<%= service.actif ? 'success' : 'danger' %>">
+                                        <%= service.actif ? 'Actif' : 'Inactif' %>
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <a class="btn btn-sm btn-outline-primary"
+                                           href="/admin/services/<%= service.id_service %>/modifier">
+                                            Modifier
+                                        </a>
+
+                                        <form method="POST"
+                                              action="/admin/services/<%= service.id_service %>/etat">
+
+                                            <input type="hidden"
+                                                   name="_csrf"
+                                                   value="<%= csrfToken %>">
+
+                                            <input type="hidden"
+                                                   name="actif"
+                                                   value="<%= !service.actif %>">
+
+                                            <button class="btn btn-sm btn-outline-<%= service.actif ? 'danger' : 'success' %>">
+                                                <%= service.actif ? 'Désactiver' : 'Activer' %>
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<%- include('../partials/footer') %>

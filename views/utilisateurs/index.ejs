@@ -1,0 +1,252 @@
+
+<%- include('../partials/header') %>
+
+<main class="container py-5">
+
+    <div class="mb-4">
+
+        <h2 class="text-primary">
+            Gestion des utilisateurs
+        </h2>
+
+        <p class="text-secondary">
+            Administration des comptes professionnels
+        </p>
+
+    </div>
+
+    <% if (message) { %>
+        <div class="alert alert-success">
+            <%= message %>
+        </div>
+    <% } %>
+
+    <% if (erreur) { %>
+        <div class="alert alert-danger">
+            <%= erreur %>
+        </div>
+    <% } %>
+
+    <!-- Statistiques -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-secondary">
+                        Total des utilisateurs
+                    </p>
+                    <h2 class="text-primary">
+                        <%= statistiques.total %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-secondary">
+                        Comptes actifs
+                    </p>
+                    <h2 class="text-success">
+                        <%= statistiques.actifs %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <p class="text-secondary">
+                        Comptes inactifs
+                    </p>
+                    <h2 class="text-danger">
+                        <%= statistiques.inactifs %>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recherche -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="GET"
+                  action="/admin/utilisateurs">
+
+                <div class="input-group">
+
+                    <input type="search"
+                           name="recherche"
+                           class="form-control"
+                           value="<%= recherche %>"
+                           placeholder="Nom, email ou matricule"
+                           aria-label="Rechercher un utilisateur">
+
+                    <button class="btn btn-primary">
+                        Rechercher
+                    </button>
+
+                    <a href="/admin/utilisateurs"
+                       class="btn btn-outline-secondary">
+                        Réinitialiser
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- Liste des utilisateurs -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Nom complet</th>
+                            <th>Email</th>
+                            <th>Matricule</th>
+                            <th>Service</th>
+                            <th>Rôle</th>
+                            <th>État</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <% utilisateurs.forEach(compte => { %>
+
+                            <tr>
+
+                                <td>
+                                    <%= compte.prenom %>
+                                    <%= compte.nom %>
+                                </td>
+
+                                <td><%= compte.email %></td>
+
+                                <td><%= compte.matricule %></td>
+
+                                <td><%= compte.service %></td>
+
+                                <td><%= compte.role %></td>
+
+                                <td>
+
+                                    <% if (compte.actif) { %>
+
+                                        <span class="badge bg-success">
+                                            Actif
+                                        </span>
+
+                                    <% } else { %>
+
+                                        <span class="badge bg-danger">
+                                            Inactif
+                                        </span>
+
+                                    <% } %>
+
+                                </td>
+
+                                <td>
+
+                                    <% if (compte.role !== 'ADMINISTRATEUR') { %>
+
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            <a href="/admin/utilisateurs/<%= compte.id_utilisateur %>/modifier"
+                                               class="btn btn-outline-primary btn-sm">
+                                                Modifier
+                                            </a>
+
+                                            <form method="POST"
+                                                  action="/admin/utilisateurs/<%= compte.id_utilisateur %>/etat">
+
+                                                <input type="hidden"
+                                                       name="_csrf"
+                                                       value="<%= csrfToken %>">
+
+                                                <input type="hidden"
+                                                       name="actif"
+                                                       value="<%= !compte.actif %>">
+
+                                                <% if (compte.actif) { %>
+
+                                                    <button class="btn btn-outline-danger btn-sm">
+                                                        Désactiver
+                                                    </button>
+
+                                                <% } else { %>
+
+                                                    <button class="btn btn-success btn-sm">
+                                                        Activer
+                                                    </button>
+
+                                                <% } %>
+
+                                            </form>
+
+                                        </div>
+
+                                    <% } else { %>
+
+                                        <span class="text-secondary small">
+                                            Compte protégé
+                                        </span>
+
+                                    <% } %>
+
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                        <% if (utilisateurs.length === 0) { %>
+
+                            <tr>
+
+                                <td colspan="7"
+                                    class="text-center py-4">
+
+                                    Aucun utilisateur trouvé.
+
+                                </td>
+
+                            </tr>
+
+                        <% } %>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<%- include('../partials/footer') %>

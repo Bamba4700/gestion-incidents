@@ -1,0 +1,106 @@
+
+<%- include('../partials/header') %>
+
+<main class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h2 class="text-primary mb-4">
+                        Modifier une catégorie
+                    </h2>
+
+                    <% if (erreur) { %>
+                        <div class="alert alert-danger"><%= erreur %></div>
+                    <% } %>
+
+                    <form method="POST"
+                          action="/admin/categories/<%= categorie.id_categorie %>/modifier">
+
+                        <input type="hidden" name="_csrf"
+                               value="<%= csrfToken %>">
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Nom de la catégorie
+                            </label>
+
+                            <input type="text"
+                                   name="nom"
+                                   class="form-control"
+                                   maxlength="100"
+                                   value="<%= categorie.nom %>"
+                                   required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Service responsable
+                            </label>
+
+                            <select name="idService"
+                                    class="form-select"
+                                    required>
+
+                                <% services.forEach(service => { %>
+
+                                    <option value="<%= service.id_service %>"
+                                        <%= categorie.id_service === service.id_service ? 'selected' : '' %>>
+
+                                        <%= service.nom %>
+                                        <%= service.actif ? '' : ' (inactif)' %>
+
+                                    </option>
+
+                                <% }); %>
+
+                            </select>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label class="form-label">Description</label>
+
+                            <textarea name="description"
+                                      class="form-control"
+                                      maxlength="2000"
+                                      rows="4"><%= categorie.description || '' %></textarea>
+
+                        </div>
+
+                        <p class="text-secondary small">
+                            Une catégorie déjà associée à des tickets
+                            ne peut pas changer de service responsable.
+                        </p>
+
+                        <button class="btn btn-primary">
+                            Enregistrer
+                        </button>
+
+                        <a href="/admin/categories"
+                           class="btn btn-outline-secondary">
+                            Annuler
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,311 @@
+
+<%- include('../partials/header') %>
+
+<main class="container py-5">
+
+    <h2 class="text-primary mb-2">
+        Mon profil
+    </h2>
+
+    <p class="text-secondary mb-4">
+        Gérez vos informations personnelles et votre compte.
+    </p>
+
+    <% if (message) { %>
+
+        <div class="alert alert-success">
+            <%= message %>
+        </div>
+
+    <% } %>
+
+    <% if (erreur) { %>
+
+        <div class="alert alert-danger">
+            <%= erreur %>
+        </div>
+
+    <% } %>
+
+    <div class="row g-4">
+
+        <!-- Informations professionnelles -->
+
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4 text-center">
+
+                    <div class="profile-avatar mx-auto mb-3">
+
+                        <%= profil.prenom.charAt(0).toUpperCase() %><%= profil.nom.charAt(0).toUpperCase() %>
+
+                    </div>
+
+                    <h4 class="text-capitalize">
+
+                        <%= profil.prenom %>
+                        <%= profil.nom %>
+
+                    </h4>
+
+                    <p class="text-primary">
+                        <%= profil.role %>
+                    </p>
+
+                    <span class="badge bg-success">
+                        Compte actif
+                    </span>
+
+                    <hr>
+
+                    <div class="text-start">
+
+                        <p class="text-secondary mb-1">
+                            Matricule professionnel
+                        </p>
+
+                        <p class="fw-bold">
+                            <%= profil.matricule %>
+                        </p>
+
+                        <p class="text-secondary mb-1">
+                            Service
+                        </p>
+
+                        <p>
+                            <%= profil.service %>
+                        </p>
+
+                        <p class="text-secondary mb-1">
+                            Date d'inscription
+                        </p>
+
+                        <p>
+
+                            <%= new Date(
+                                profil.date_creation
+                            ).toLocaleDateString('fr-FR') %>
+
+                        </p>
+
+                        <p class="text-secondary mb-1">
+                            Dernière connexion
+                        </p>
+
+                        <p class="mb-0">
+
+                            <%= profil.derniere_connexion
+                                ? new Date(
+                                    profil.derniere_connexion
+                                  ).toLocaleString('fr-FR')
+                                : 'Non renseignée' %>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Informations personnelles -->
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-body p-4">
+
+                    <h4 class="mb-4">
+                        Informations personnelles
+                    </h4>
+
+                    <form method="POST"
+                          action="/profil/modifier">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="<%= csrfToken %>">
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="nom"
+                                       class="form-label">
+                                    Nom
+                                </label>
+
+                                <input type="text"
+                                       id="nom"
+                                       name="nom"
+                                       class="form-control"
+                                       value="<%= profil.nom %>"
+                                       required>
+
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="prenom"
+                                       class="form-label">
+                                    Prénom
+                                </label>
+
+                                <input type="text"
+                                       id="prenom"
+                                       name="prenom"
+                                       class="form-control"
+                                       value="<%= profil.prenom %>"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="email"
+                                   class="form-label">
+                                Adresse électronique
+                            </label>
+
+                            <input type="email"
+                                   id="email"
+                                   class="form-control bg-light"
+                                   value="<%= profil.email %>"
+                                   readonly>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label for="telephone"
+                                   class="form-label">
+                                Téléphone
+                            </label>
+
+                            <input type="tel"
+                                   id="telephone"
+                                   name="telephone"
+                                   class="form-control"
+                                   maxlength="30"
+                                   value="<%= profil.telephone || '' %>"
+                                   placeholder="+221 ...">
+
+                        </div>
+
+                        <button class="btn btn-primary"
+                                type="submit">
+
+                            Enregistrer les modifications
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Securite du compte -->
+
+            <div class="card shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <h4 class="mb-4">
+                        Sécurité du compte
+                    </h4>
+
+                    <form method="POST"
+                          action="/profil/mot-de-passe">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               value="<%= csrfToken %>">
+
+                        <div class="mb-3">
+
+                            <label for="ancienMotDePasse"
+                                   class="form-label">
+
+                                Mot de passe actuel
+
+                            </label>
+
+                            <input type="password"
+                                   id="ancienMotDePasse"
+                                   name="ancienMotDePasse"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label for="nouveauMotDePasse"
+                                   class="form-label">
+
+                                Nouveau mot de passe
+
+                            </label>
+
+                            <input type="password"
+                                   id="nouveauMotDePasse"
+                                   name="nouveauMotDePasse"
+                                   class="form-control"
+                                   autocomplete="new-password"
+                                   minlength="12"
+                                   required>
+
+                            <small class="text-secondary">
+                                Minimum 12 caractères.
+                            </small>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label for="confirmation"
+                                   class="form-label">
+
+                                Confirmer le nouveau mot de passe
+
+                            </label>
+
+                            <input type="password"
+                                   id="confirmation"
+                                   name="confirmation"
+                                   class="form-control"
+                                   autocomplete="new-password"
+                                   minlength="12"
+                                   required>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-outline-primary">
+
+                            Modifier le mot de passe
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<%- include('../partials/footer') %>
