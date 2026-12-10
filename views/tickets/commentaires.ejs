@@ -1,0 +1,6 @@
+<section id="commentaires" class="card shadow-sm mt-4"><div class="card-body p-4">
+<h5>Échanges sur le ticket</h5>
+<% if(!commentaires.length){ %><p class="text-secondary">Aucun commentaire.</p><% } %>
+<% commentaires.forEach(c=>{ %><div class="border-bottom py-3"><strong><%= c.prenom %> <%= c.nom %></strong> <small class="text-secondary"><%= new Date(c.date_creation).toLocaleString('fr-FR') %></small><p class="mb-0" style="white-space:pre-wrap;overflow-wrap:anywhere"><%= c.contenu %></p></div><% }) %>
+<% if(!['CLOTURE','REJETE'].includes(ticket.statut)){ %><form class="mt-3" method="POST" action="/communication/tickets/<%= ticket.id_ticket %>/commenter"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><label for="contenu" class="form-label">Ajouter une information (sans modifier le statut)</label><textarea id="contenu" name="contenu" class="form-control mb-3" rows="3" maxlength="2000" required></textarea><button class="btn btn-outline-primary">Envoyer</button></form><% } %>
+</div></section>

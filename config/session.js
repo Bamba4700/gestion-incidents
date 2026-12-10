@@ -14,7 +14,8 @@ const sessionMiddleware = session({
 
     store: new PgSession({
         pool: pool,
-        tableName: 'sessions'
+        tableName: 'sessions',
+        ttl: 1800
     }),
 
     name: 'gestion_incidents.sid',
@@ -25,11 +26,16 @@ const sessionMiddleware = session({
 
     saveUninitialized: false,
 
+    rolling: true,
+
+    unset: 'destroy',
+
     cookie: {
+        path: '/',
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
-        maxAge: 1000 * 60 * 60 * 8
+        maxAge: 1000 * 60 * 30
     }
 
 });

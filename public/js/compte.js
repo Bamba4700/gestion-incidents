@@ -1,0 +1,1 @@
+const role=document.getElementById('role'),bloc=document.getElementById('bloc-competences'),aide=document.getElementById('aide-superviseur');function actualiser(){const r=role.selectedOptions[0]?.dataset.role;bloc.hidden=r!=='TECHNICIEN';bloc.disabled=r!=='TECHNICIEN';aide.hidden=r!=='SUPERVISEUR';}role.addEventListener('change',actualiser);actualiser();

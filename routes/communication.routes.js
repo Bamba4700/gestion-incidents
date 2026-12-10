@@ -1,0 +1,11 @@
+import express from 'express';
+import {body,validationResult} from 'express-validator';
+import {estAuthentifie} from '../middlewares/auth.middleware.js';
+import * as M from '../models/communication.model.js';
+const router=express.Router();
+const id=v=>/^\d{1,10}$/.test(v)&&Number(v)>0&&Number(v)<=2147483647?Number(v):null;
+router.get('/notifications',estAuthentifie,async(req,res,next)=>{try{res.render('notifications/index',{titre:'Notifications',...await M.notifications(req.session.utilisateur,id(req.query.page)||1)});}catch(e){next(e);}});
+router.post('/notifications/tout-lire',estAuthentifie,async(req,res,next)=>{try{await M.toutLire(req.session.utilisateur);res.redirect(303,'/notifications');}catch(e){next(e);}});
+router.post('/notifications/:id/lire',estAuthentifie,async(req,res,next)=>{try{const n=id(req.params.id)&&await M.lire(req.session.utilisateur,id(req.params.id));if(!n)return res.status(404).send('Notification introuvable.');res.redirect(303,`/tickets/${n.id_ticket}`);}catch(e){next(e);}});
+router.post('/communication/tickets/:id/commenter',estAuthentifie,body('contenu').isString().bail().trim().isLength({min:1,max:2000}),async(req,res,next)=>{try{const t=id(req.params.id);if(!t)return res.status(404).send('Ticket introuvable.');if(!validationResult(req).isEmpty())return res.status(400).send('Commentaire : 1 à 2000 caractères.');if(!await M.commenter(req.session.utilisateur,t,req.body.contenu))return res.status(403).send('Commentaire interdit.');res.redirect(303,`/tickets/${t}#commentaires`);}catch(e){next(e);}});
+export default router;

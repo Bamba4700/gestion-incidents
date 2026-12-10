@@ -1,0 +1,3 @@
+import {validationResult} from 'express-validator';
+import {agir} from '../models/intervention.model.js';
+export async function traiter(req,res,next){try{const id=Number(req.params.id);if(!Number.isInteger(id)||id<1||id>2147483647)return res.status(400).send('Identifiant invalide.');const v=validationResult(req);if(!v.isEmpty()){req.session.erreurIntervention=v.array().map(e=>e.msg).join(' ');}else{await agir(req.session.utilisateur,id,req.params.action,req.body);req.session.messageIntervention='Action enregistrée avec succès.';}res.redirect(303,`/tickets/${id}`);}catch(e){if(e.metier){req.session.erreurIntervention=e.message;return res.redirect(303,`/tickets/${Number(req.params.id)}`);}next(e);}}

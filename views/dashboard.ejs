@@ -1,167 +1,20 @@
-
 <%- include('partials/header') %>
-
-<main class="container py-5">
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-body p-4">
-
-            <h2 class="text-primary text-capitalize">
-                Bienvenue, <%= utilisateur.prenom %>
-            </h2>
-
-            <p class="text-secondary mb-0">
-                Vous êtes connecté à votre espace professionnel.
-            </p>
-
-        </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <p class="text-secondary">Votre rôle</p>
-                    <h5 class="text-primary">
-                        <%= utilisateur.role %>
-                    </h5>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <p class="text-secondary">Votre service</p>
-                    <h5><%= utilisateur.service %></h5>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
-                    <p class="text-secondary">Votre matricule</p>
-                    <h5><%= utilisateur.matricule %></h5>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <% if (utilisateur.role === 'ADMINISTRATEUR') { %>
-
-        <h4 class="mb-3">Administration de la plateforme</h4>
-
-        <div class="row g-4">
-
-            <div class="col-md-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body p-4">
-
-                        <h4 class="text-primary">Utilisateurs</h4>
-
-                        <p class="text-secondary">
-                            Gérez les comptes, les rôles et
-                            les permissions des employés.
-                        </p>
-
-                        <a href="/admin/utilisateurs"
-                           class="btn btn-primary">
-                            Gérer les utilisateurs
-                        </a>
-
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body p-4">
-
-                        <h4 class="text-primary">Services</h4>
-
-                        <p class="text-secondary">
-                            Gérez les différents départements
-                            de l'entreprise.
-                        </p>
-
-                        <a href="/admin/services"
-                           class="btn btn-primary">
-                            Gérer les services
-                        </a>
-
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body p-4">
-
-                        <h4 class="text-primary">Catégories</h4>
-
-                        <p class="text-secondary">
-                            Organisez les catégories
-                            d'incidents et de réclamations.
-                        </p>
-
-                        <a href="/admin/categories"
-                           class="btn btn-primary">
-                            Gérer les catégories
-                        </a>
-
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-    <% } else { %>
-
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-
-                <% if (utilisateur.role === 'SUPERVISEUR') { %>
-
-                    <h4>Espace superviseur</h4>
-
-                    <p>
-                        Affectation et suivi des interventions
-                        de votre service.
-                    </p>
-
-                <% } else if (utilisateur.role === 'TECHNICIEN') { %>
-
-                    <h4>Espace technicien</h4>
-
-                    <p>
-                        Prise en charge et résolution
-                        des incidents affectés.
-                    </p>
-
-                <% } else { %>
-
-                    <h4>Espace utilisateur</h4>
-
-                    <p>
-                        Déclaration et suivi des incidents
-                        et des réclamations.
-                    </p>
-
-                <% } %>
-
-                <a href="/profil"
-                   class="btn btn-outline-primary">
-                    Consulter mon profil
-                </a>
-
-            </div>
-        </div>
-
-    <% } %>
-
+<link rel="stylesheet" href="/css/dashboard.css">
+<% const b=stats.bilan; const role=utilisateur.role; const admin=role==='ADMINISTRATEUR'; const lib={NOUVEAU:'Nouveau',AFFECTE:'Affecté',EN_COURS:'En cours',EN_ATTENTE:'En attente de reprise',RESOLU:'En attente de validation',CLOTURE:'Terminé',REJETE:'Rejeté'}; const couleurs={NOUVEAU:'secondary',AFFECTE:'primary',EN_COURS:'info',EN_ATTENTE:'warning',RESOLU:'warning',CLOTURE:'success',REJETE:'danger'}; const titres={ADMINISTRATEUR:'Pilotage de la plateforme',SUPERVISEUR:'Suivi des interventions confiées',TECHNICIEN:'Mon activité technique',UTILISATEUR:'Suivi de mes demandes'}; %>
+<main class="container py-4 dashboard-pro">
+<div class="dashboard-head mb-4"><div><p class="small text-uppercase mb-1">Espace professionnel · <%= role %></p><h1 class="h3 mb-2"><%= titres[role] %></h1><p class="mb-0">Bienvenue, <%= utilisateur.prenom %> · <%= utilisateur.service %></p></div><a href="/tickets/nouveau" class="btn btn-light">Nouveau ticket</a></div>
+<p class="text-secondary small">Indicateurs calculés sur les tickets accessibles à votre compte, archives comprises. Actualisation à chaque chargement.</p>
+<div class="row g-3 mb-4">
+<% for(const [label,val,style,url] of [['Total (actifs + archives)',b.total,'primary',null],['Actifs',b.actifs,'primary','/tickets'],['Nouveaux',b.nouveau,'secondary','/tickets?statut=NOUVEAU'],['Affectés',b.affecte,'primary','/tickets?statut=AFFECTE'],['En cours',b.en_cours,'info','/tickets?statut=EN_COURS'],['En attente de reprise',b.attente,'warning','/tickets?statut=EN_ATTENTE'],['À valider',b.validation,'warning','/tickets?statut=RESOLU'],['Terminés',b.termine,'success','/tickets?espace=archives&statut=CLOTURE'],['Rejetés',b.rejete,'danger','/tickets?espace=archives&statut=REJETE'],['Notifications non lues',notificationsNonLues,'primary','/notifications']]) { %>
+<div class="col-6 col-md-4 col-xl-3"><% if(url){ %><a href="<%= url %>" class="card metric h-100 text-decoration-none shadow-sm"><% }else{ %><div class="card metric h-100 shadow-sm"><% } %><div class="card-body"><div class="text-secondary small"><%= label %></div><div class="display-6 fw-semibold text-<%= style %>"><%= val %></div></div><% if(url){ %></a><% }else{ %></div><% } %></div><% } %>
+<% if(role!=='UTILISATEUR'){ %><div class="col-6 col-md-4 col-xl-3"><div class="card metric h-100 shadow-sm"><div class="card-body"><div class="text-secondary small">Délai moyen de résolution</div><div class="h3 mt-2"><%= b.delai===null?'—':b.delai.toLocaleString('fr-FR')+' h' %></div><small class="text-secondary">Création → résolution, tickets terminés</small></div></div></div><% } %>
+</div>
+<div class="row g-3 mb-4">
+<% for(const [titre,items] of [['Déclarations sur les six derniers mois',stats.mois],['Répartition par type',stats.types],['Priorités des tickets actifs',stats.priorites],['Principales catégories',stats.categories],...(admin?[['Tickets par service concerné',stats.services]]:[])]) { const max=Math.max(1,...items.map(x=>x.nombre)); %>
+<div class="col-lg-6"><section class="card shadow-sm h-100"><div class="card-body p-4"><h2 class="h5 mb-4"><%= titre %></h2><% if(!items.length){ %><p class="text-secondary">Aucune donnée disponible.</p><% } %><% for(const item of items){ %><div class="mb-3"><div class="d-flex justify-content-between gap-3 small mb-1"><span><%= item.nom %></span><strong><%= item.nombre %></strong></div><div class="progress" style="height:10px" role="progressbar" aria-label="<%= item.nom %>" aria-valuenow="<%= item.nombre %>" aria-valuemin="0" aria-valuemax="<%= max %>"><div class="progress-bar" style="width:<%= 100*item.nombre/max %>%"></div></div></div><% } %></div></section></div><% } %>
+</div>
+<% if(['ADMINISTRATEUR','SUPERVISEUR'].includes(role)){ %><section class="card shadow-sm mb-4"><div class="card-body p-4"><h2 class="h5">Activité des techniciens</h2><p class="small text-secondary">Dernière affectation de chaque ticket accessible. Le délai mesure le temps entre affectation et résolution des tickets terminés, pas le temps de travail effectif.</p><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Technicien</th><th>Tickets</th><th>Actifs</th><th>Terminés</th><th>Délai moyen</th></tr></thead><tbody><% for(const p of stats.performances){ %><tr><td><%= p.nom %></td><td><%= p.total %></td><td><%= p.actifs %></td><td><%= p.termines %></td><td><%= p.delai===null?'—':p.delai+' h' %></td></tr><% } %><% if(!stats.performances.length){ %><tr><td colspan="5" class="text-secondary">Aucune affectation technique visible.</td></tr><% } %></tbody></table></div></div></section><% } %>
+<section class="card shadow-sm mb-4"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 mb-0">Derniers tickets accessibles</h2><a href="/tickets">Voir les actifs</a></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Référence</th><th>Objet</th><th>Service</th><th>Statut</th><th>Priorité</th></tr></thead><tbody><% for(const t of stats.recents){ %><tr><td><a href="/tickets/<%= t.id_ticket %>"><%= t.reference %></a></td><td><%= t.titre %></td><td><%= t.service %></td><td><span class="badge bg-<%= couleurs[t.statut] %>"><%= lib[t.statut] %></span></td><td><%= t.priorite %></td></tr><% } %><% if(!stats.recents.length){ %><tr><td colspan="5" class="text-secondary">Aucun ticket accessible.</td></tr><% } %></tbody></table></div><a href="/tickets?espace=archives" class="btn btn-outline-secondary">Consulter les archives</a></div></section>
+<% if(admin){ %><section class="card shadow-sm"><div class="card-body p-4"><h2 class="h5">Administration</h2><div class="d-flex flex-wrap gap-2"><% for(const [nom,url] of [['Utilisateurs','utilisateurs'],['Services','services'],['Catégories','categories'],['Compétences','competences']]){ %><a class="btn btn-outline-primary" href="/admin/<%= url %>"><%= nom %></a><% } %></div></div></section><% } %>
 </main>
-
 <%- include('partials/footer') %>
